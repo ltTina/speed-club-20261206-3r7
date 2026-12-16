@@ -1072,7 +1072,14 @@ function hud(){lootHud();
  $('#pauseOverlay').hidden=inspectionMode||state!=='paused'||!!$$('dialog[open]').length;$('#reverseBtn').textContent=gear===-1?'X 切回前进挡':'X 挂倒挡';$('#recoveryHint').hidden=state!=='running'||Math.abs(lateral)<=1;
  if(Math.floor(elapsed*3)!==lastBookRender){lastBookRender=Math.floor(elapsed*3);renderRoadbook()}
 }
-let previous=performance.now();function loop(now){RallyItemAudio.jet(flightPhase(),state==='running'&&startCountdown===0&&!$('dialog[open]').length);let dt=Math.min(.25,(now-previous)/1000);previous=now;let remaining=dt;while(remaining>0){const step=Math.min(.025,remaining);physics(step);remaining-=step;}renderWorld(now);hud();renderMap();if($('#pitDialog').open){drawPit(dt,now);$('#pitAction').disabled=Math.abs(pit.player-pit.target)>15||(pit.raised&&!pit.lowered&&!pit.wheels.every(s=>s===3)&&pit.wheels[pit.position]===3)}if($('#garage').classList.contains?.('active'))drawGaragePreview();if(now>toastUntil)$('#toast').style.opacity=0;requestAnimationFrame(loop)}
+let previous=performance.now(),frameFaultLogged=false;
+function loop(now){try{
+try{RallyItemAudio.jet(flightPhase(),state==='running'&&startCountdown===0&&!$$('dialog[open]').length)}catch(error){try{RallyItemAudio.setEnabled(false);$('#pickupSound').checked=false}catch{}if(typeof console!=='undefined')console.warn('Pickup audio disabled after an error',error)}
+let dt=Math.min(.25,Math.max(0,(now-previous)/1000));previous=now;let remaining=dt;while(remaining>0){const step=Math.min(.025,remaining);physics(step);remaining-=step}
+renderWorld(now);hud();renderMap();if($('#pitDialog').open){drawPit(dt,now);$('#pitAction').disabled=Math.abs(pit.player-pit.target)>15||(pit.raised&&!pit.lowered&&!pit.wheels.every(s=>s===3)&&pit.wheels[pit.position]===3)}if($('#garage').classList.contains?.('active'))drawGaragePreview();if(now>toastUntil)$('#toast').style.opacity=0;
+}catch(error){if(!frameFaultLogged&&typeof console!=='undefined')console.error('Rally frame error',error);frameFaultLogged=true;if(state==='running'){state='paused';try{clearControls();checkpoint()}catch{}}try{hud();toast('画面异常，已暂停；可重新开始或切换视角恢复')}catch{}
+}finally{requestAnimationFrame(loop)}}
+
 $('#start').addEventListener('click',()=>{$('#scene').focus({preventScroll:true});lastCall=0});
 $('#prepare').addEventListener('click',clearControls);
 $('#pitBtn').addEventListener('click',()=>{clearControls();cancelSpeech()});
