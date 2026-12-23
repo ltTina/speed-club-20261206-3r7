@@ -747,11 +747,11 @@ tracks.forEach(t=>{
 {
  const plateau=tracks.find(t=>t.key==='zangbei');plateau.turns=[];
  for(let at=1000,n=0;at+460<=plateau.sprintStart-200;at+=1650){
-  const len=460;if(plateau.tunnels.some(b=>at<b.end+200&&at+len>b.start-200))continue;
-  const grade=n%8===6?4:n%3===0?6:5,angle=[0,125,90,65,43,25,13][grade]*Math.PI/180;
-  plateau.turns.push([at,len,(n%2?1:-1)*angle*Math.PI/(2*len*.014),grade,'turn']);n++;
+  const hairpin=n===7||n===16,sharp=n===4||n===13,len=hairpin?620:460;if(at+len>plateau.sprintStart-200||plateau.tunnels.some(b=>at<b.end+200&&at+len>b.start-200))continue;
+  const grade=hairpin?1:sharp?2:n%8===6?4:n%3===0?6:5,angle=(hairpin?178:[0,125,90,65,43,25,13][grade])*Math.PI/180;
+  plateau.turns.push([at,len,(n%2?1:-1)*angle*Math.PI/(2*len*.014),grade,hairpin?'hairpin':'turn']);n++;
  }
- plateau.region='开阔高原 · 缓弯与长直道 · 参考照片 1–2';
+ plateau.region='开阔高原 · 长直道、缓弯与少量发夹弯 · 参考照片 1–2';
 }
 function tunnelAt(at){return track().tunnels.find(t=>at>=t.start&&at<=t.end)}
 const surfaces={gravel:'砂石路',asphalt:'柏油路',snow:'积雪路',sand:'沙地'},tires={gravel:'砂石胎',asphalt:'柏油胎',snow:'雪地钉胎',all:'全地形胎',sand:'沙地胎'},weathers={sun:'☀ 晴天',rain:'☂ 下雨',fog:'≋ 浓雾',snow:'❄ 飘雪'};
