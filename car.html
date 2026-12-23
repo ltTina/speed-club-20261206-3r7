@@ -743,6 +743,16 @@ tracks.forEach(t=>{
  RallyEnvironment.setHills(t.theme,t.hills);RallyEnvironment.setTunnels(t.theme,t.tunnels);
  if(t.theme==='space')RallyCosmos.bodies.forEach(b=>b.at=b.at/10000*t.length);
 });
+// The open plateau favors recovery straights and broad sweeps over repeated hairpins.
+{
+ const plateau=tracks.find(t=>t.key==='zangbei');plateau.turns=[];
+ for(let at=1000,n=0;at+460<=plateau.sprintStart-200;at+=1650){
+  const len=460;if(plateau.tunnels.some(b=>at<b.end+200&&at+len>b.start-200))continue;
+  const grade=n%8===6?4:n%3===0?6:5,angle=[0,125,90,65,43,25,13][grade]*Math.PI/180;
+  plateau.turns.push([at,len,(n%2?1:-1)*angle*Math.PI/(2*len*.014),grade,'turn']);n++;
+ }
+ plateau.region='开阔高原 · 缓弯与长直道 · 参考照片 1–2';
+}
 function tunnelAt(at){return track().tunnels.find(t=>at>=t.start&&at<=t.end)}
 const surfaces={gravel:'砂石路',asphalt:'柏油路',snow:'积雪路',sand:'沙地'},tires={gravel:'砂石胎',asphalt:'柏油胎',snow:'雪地钉胎',all:'全地形胎',sand:'沙地胎'},weathers={sun:'☀ 晴天',rain:'☂ 下雨',fog:'≋ 浓雾',snow:'❄ 飘雪'};
 const upgradeData=[{id:'seat',name:'桶形赛车座椅',price:18000,desc:'强化侧向支撑，减少 55% 驾驶舱颠簸。'},{id:'wheel',name:'快拆竞赛方向盘',price:12000,desc:'黄色中心标记，转向响应提升 15%。'},{id:'brake',name:'拉力制动套件',price:26000,desc:'强化刹车盘与卡钳，制动力提升 25%。'}];
